@@ -59,7 +59,7 @@ jobs:
 
           coremod = Path("code/coremod/log_forwarder.cpp")
           source = coremod.read_text()
-          source = source.replace("  static const char* _areaFilterString(LogAreaID);\\n", "")
+          source = source.replace("  static const char* _areaFilterString(LogAreaID);", "")
           old = """  std::string ourTag = _areaFilterString(area);
           ourTag += '/';
           ourTag += tag;"""
