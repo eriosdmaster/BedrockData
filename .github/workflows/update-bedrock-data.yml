@@ -52,19 +52,12 @@ jobs:
           fi
           test -s mapping_files/canonical_block_states.nbt
 
-      - name: Copy BDS-generated datasets
+      - name: Copy all BDS-generated mapping files
         run: |
           DEVKIT="$RUNNER_TEMP/bds-devkit"
-          install -D "$DEVKIT/mapping_files/canonical_block_states.nbt" canonical_block_states.nbt
-          for file in block_state_meta_map.json block_properties_table.json biome_id_map.json level_sound_id_map.json r16_to_current_item_map.json block_id_to_item_id_map.json command_arg_types.json item_tags.json; do
-            if [[ -s "$DEVKIT/mapping_files/$file" ]]; then
-              install -D "$DEVKIT/mapping_files/$file" "$file"
-            fi
-          done
-          if [[ -d "$DEVKIT/mapping_files/old_palette_mappings" ]]; then
-            mkdir -p old_palette_mappings
-            cp -a "$DEVKIT/mapping_files/old_palette_mappings/." old_palette_mappings/
-          fi
+          cp -a "$DEVKIT/mapping_files/." .
+          test -s canonical_block_states.nbt
+          find . -maxdepth 2 -type f -printf '%p %s bytes\\n' | sort
 
       - name: Validate extracted outputs
         run: |
@@ -75,7 +68,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add canonical_block_states.nbt block_state_meta_map.json block_properties_table.json biome_id_map.json level_sound_id_map.json r16_to_current_item_map.json block_id_to_item_id_map.json command_arg_types.json item_tags.json old_palette_mappings
+          git add -A
           if git diff --cached --quiet; then
             echo "No generated data changes."
           else
