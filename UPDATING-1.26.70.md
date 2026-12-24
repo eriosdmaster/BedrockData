@@ -35,3 +35,5 @@ must be regenerated or verified from an authorized 1.26.70 vanilla server/client
 
 Do not copy data from unrelated forks or infer changed IDs. Keep provenance for every
 generated data file and validate consumers/code generation before declaring completion.
+
+Temporary BDS symbol inspection validation; do not merge.
