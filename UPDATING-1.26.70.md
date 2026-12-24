@@ -9,10 +9,22 @@ The package identity and licensing remain those of the official PMMP BedrockData
 - Updated the packet ID map with the seven protocol 2259 packet IDs.
 - Removed AddVolumeEntityPacket (166) and RemoveVolumeEntityPacket (167) from the map.
 
+## Source and metadata limitations
+
+The upstream `pmmp/BedrockData` repository is archived and currently exposes
+its latest version branch as `bedrock-1.26.20`. It does not provide an official
+1.26.70 generated dataset to merge. The 1.26.70 protocol schemas from Mojang
+describe packet wire formats, not block/item/biome/recipe datasets.
+
+The `version.revision` value currently set to `0` in `protocol_info.json`
+is provisional: the Mojang protocol metadata confirms protocol 2259 and game
+version 1.26.70, but does not define this BedrockData-specific revision field.
+It must be checked against a reproducible 1.26.70 data extraction before release.
+
 ## Still required
 
 The protocol metadata is not a replacement for the versioned game data. The following
-must be regenerated or verified from authoritative 1.26.70 sources and vanilla captures:
+must be regenerated or verified from an authorized 1.26.70 vanilla server/client data extraction and validated captures:
 
 - canonical block states, block maps and block properties;
 - item network dictionary, item tags and item mappings;
