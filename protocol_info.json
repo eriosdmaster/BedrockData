@@ -2,10 +2,10 @@
     "version": {
         "major": 1,
         "minor": 26,
-        "patch": 30,
-        "revision": 31,
+        "patch": 70,
+        "revision": 0,
         "beta": false,
-        "protocol_version": 1001
+        "protocol_version": 2259
     },
     "packets": {
         "LoginPacket": 1,
@@ -157,8 +157,6 @@
         "ItemRegistryPacket": 162,
         "ClientboundDebugRendererPacket": 164,
         "SyncActorPropertyPacket": 165,
-        "AddVolumeEntityPacket": 166,
-        "RemoveVolumeEntityPacket": 167,
         "SimulationTypePacket": 168,
         "NpcDialoguePacket": 169,
         "EduUriResourcePacket": 170,
@@ -236,6 +234,13 @@
         "ServerPresenceInfoPacket": 347,
         "ClientboundUpdateSoundDataPacket": 348,
         "SendPartyDestinationCookiePacket": 349,
-        "PartyDestinationCookieResponsePacket": 350
+        "PartyDestinationCookieResponsePacket": 350,
+        "ChatPacket": 361,
+        "ServerboundRequestOnlineMusicPlaybackPacket": 362,
+        "ClientboundOnlineMusicPlaybackResponsePacket": 363,
+        "PlayerToggleArmorVisibilityRequestPacket": 364,
+        "ClientboundMusicPlaybackFailurePacket": 365,
+        "VirtualContainerOpenPacket": 366,
+        "VirtualContainerClosePacket": 367
     }
 }
