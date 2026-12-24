@@ -2,6 +2,9 @@ name: Extract Bedrock 1.26.70 data from official BDS
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - bedrock-1.26.70
   push:
     branches:
       - bedrock-1.26.70
