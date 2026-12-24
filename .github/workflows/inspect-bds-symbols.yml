@@ -30,7 +30,7 @@ jobs:
           curl --http1.1 --fail --location --retry 5 --retry-all-errors --retry-delay 3 --user-agent "Mozilla/5.0" \
             "https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.70.3.zip" \
             --output "$RUNNER_TEMP/bedrock-server-1.26.70.3.zip" || curl --http1.1 --fail --location --retry 5 --retry-all-errors --retry-delay 3 --user-agent "Mozilla/5.0" "https://minecraft.azureedge.net/bin-linux/bedrock-server-1.26.70.3.zip" --output "$RUNNER_TEMP/bedrock-server-1.26.70.3.zip"
-          echo "3f53cde6eec4e5d9e3e7c5c8a7e7a6e6c5d2f4f1f6c6f1f4f8f7f7f7f4f4f4f4  $RUNNER_TEMP/bedrock-server-1.26.70.3.zip" | sha256sum --check
+          echo "495b0440c31fe2eb721fe9a3c57144456dda202e70c464fac96dc501670560fb  $RUNNER_TEMP/bedrock-server-1.26.70.3.zip" | sha256sum --check
       - name: Set up PMMP devkit
         run: |
           git config --global url."https://github.com/".insteadOf git@github.com:
