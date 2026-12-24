@@ -41,6 +41,34 @@ jobs:
           git config --global url."https://github.com/".insteadOf git@github.com:
           git clone --depth 1 --recurse-submodules https://github.com/pmmp/bds-modding-devkit.git "$RUNNER_TEMP/bds-devkit"
           cd "$RUNNER_TEMP/bds-devkit"
+          python3 - <<'PY'
+          from pathlib import Path
+
+          mapping = Path("code/mapping/src/main.cpp")
+          source = mapping.read_text()
+          old = 'stream->writeUnsignedVarInt(name.length(), "", "");'
+          new = """auto encodedLength = static_cast<unsigned int>(name.length());
+          while(encodedLength >= 0x80){
+              stream->buffer.push_back(static_cast<char>((encodedLength & 0x7f) | 0x80));
+              encodedLength >>= 7;
+          }
+          stream->buffer.push_back(static_cast<char>(encodedLength));"""
+          if old not in source:
+              raise SystemExit("Expected BinaryStream::writeUnsignedVarInt call not found")
+          mapping.write_text(source.replace(old, new, 1))
+
+          coremod = Path("code/coremod/log_forwarder.cpp")
+          source = coremod.read_text()
+          source = source.replace("  static const char* _areaFilterString(LogAreaID);", "")
+          old = """  std::string ourTag = _areaFilterString(area);
+          ourTag += '/';
+          ourTag += tag;"""
+          new = """  static_cast<void>(area);
+          std::string ourTag = tag;"""
+          if old not in source:
+              raise SystemExit("Expected BedrockLog area filter call not found")
+          coremod.write_text(source.replace(old, new, 1))
+          PY
           ./scripts/setup "$RUNNER_TEMP/bedrock-server-1.26.70.3.zip"
 
       - name: Inspect 1.26.70 BDS symbols required by PMMP mapping mod
