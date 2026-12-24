@@ -1,0 +1,95 @@
+name: Extract Bedrock 1.26.70 data from official BDS
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - bedrock-1.26.70
+    paths:
+      - ".github/workflows/update-bedrock-data.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout BedrockData branch
+        uses: actions/checkout@v4
+        with:
+          ref: bedrock-1.26.70
+
+      - name: Install BDS modding build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libc++-dev libc++abi-dev binutils cmake ninja-build python3-venv git unzip
+
+      - name: Download official Minecraft Bedrock Dedicated Server 1.26.70.3
+        run: |
+          curl --fail --location --retry 3 \
+            "https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.70.3.zip" \
+            --output "$RUNNER_TEMP/bedrock-server-1.26.70.3.zip"
+          echo "495b0440c31fe2eb721fe9a3c57144456dda202e70c464fac96dc501670560fb  $RUNNER_TEMP/bedrock-server-1.26.70.3.zip" | sha256sum --check
+
+      - name: Set up PocketMine BDS modding devkit
+        run: |
+          git clone --depth 1 --recurse-submodules https://github.com/pmmp/bds-modding-devkit.git "$RUNNER_TEMP/bds-devkit"
+          cd "$RUNNER_TEMP/bds-devkit"
+          ./scripts/setup "$RUNNER_TEMP/bedrock-server-1.26.70.3.zip"
+
+      - name: Run PMMP's mapping mod against official BDS
+        working-directory: ${{ runner.temp }}/bds-devkit
+        shell: bash
+        run: |
+          set +e
+          timeout --signal=INT --kill-after=15s 150s ./start.sh
+          status=$?
+          set -e
+          if [[ "$status" != "0" && "$status" != "124" && "$status" != "130" && "$status" != "137" ]]; then
+            exit "$status"
+          fi
+          test -s mapping_files/canonical_block_states.nbt
+
+      - name: Copy BDS-generated datasets
+        run: |
+          DEVKIT="$RUNNER_TEMP/bds-devkit"
+          install -D "$DEVKIT/mapping_files/canonical_block_states.nbt" canonical_block_states.nbt
+          for file in block_state_meta_map.json block_properties_table.json biome_id_map.json level_sound_id_map.json r16_to_current_item_map.json block_id_to_item_id_map.json command_arg_types.json item_tags.json; do
+            if [[ -s "$DEVKIT/mapping_files/$file" ]]; then
+              install -D "$DEVKIT/mapping_files/$file" "$file"
+            fi
+          done
+          if [[ -d "$DEVKIT/mapping_files/old_palette_mappings" ]]; then
+            mkdir -p old_palette_mappings
+            cp -a "$DEVKIT/mapping_files/old_palette_mappings/." old_palette_mappings/
+          fi
+
+      - name: Validate extracted outputs
+        run: |
+          test -s canonical_block_states.nbt
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          info = json.loads(Path("protocol_info.json").read_text())
+          assert info["version"]["protocol_version"] == 2259
+          assert info["version"]["patch"] == 70
+          for packet_id in range(361, 368):
+              assert packet_id in info["packets"].values(), packet_id
+          assert 166 not in info["packets"].values()
+          assert 167 not in info["packets"].values()
+          print("protocol_info.json and canonical block palette validated")
+          PY
+
+      - name: Commit extracted datasets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add canonical_block_states.nbt block_state_meta_map.json block_properties_table.json biome_id_map.json level_sound_id_map.json r16_to_current_item_map.json block_id_to_item_id_map.json command_arg_types.json item_tags.json old_palette_mappings
+          if git diff --cached --quiet; then
+            echo "No generated data changes."
+          else
+            git commit -m "Generate Bedrock 1.26.70 datasets from official BDS"
+            git push
+          fi
