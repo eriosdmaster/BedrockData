@@ -40,6 +40,10 @@ jobs:
           cd "$RUNNER_TEMP/bds-devkit"
           ./scripts/setup "$RUNNER_TEMP/bedrock-server-1.26.70.3.zip"
 
+      - name: Inspect 1.26.70 BDS symbols required by PMMP mapping mod
+        run: |
+          nm -D "$RUNNER_TEMP/bds-devkit/bedrock_server_symbols.debug" | c++filt | grep -E "BinaryStream|BedrockLog" | head -200 || true
+
       - name: Run PMMP's mapping mod against official BDS
         working-directory: ${{ runner.temp }}/bds-devkit
         shell: bash
