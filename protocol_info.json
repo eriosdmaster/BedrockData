@@ -241,6 +241,14 @@
         "PlayerToggleArmorVisibilityRequestPacket": 364,
         "ClientboundMusicPlaybackFailurePacket": 365,
         "VirtualContainerOpenPacket": 366,
-        "VirtualContainerClosePacket": 367
+        "VirtualContainerClosePacket": 367,
+        "ClientboundMatchmakingStatePacket": 353,
+        "ServerboundStonecutterSetRecipePacket": 354,
+        "ClientboundStonecutterSetRecipePacket": 355,
+        "ServerboundMatchmakingCancelPacket": 356,
+        "SetPassengerOfBlockPacket": 357,
+        "ServerboundCursorItemDragPacket": 358,
+        "ClientboundPlayAudioContentPacket": 359,
+        "ServerboundRegisterAudioContentPacket": 360
     }
 }
