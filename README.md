@@ -158,3 +158,13 @@ Blobs of data generated from Minecraft: Bedrock Edition used by PocketMine-MP
   </tr>
  </tbody>
 </table>
+
+
+## Todium 1.26.70 branch
+
+The `bedrock-1.26.70` branch targets Minecraft Bedrock 1.26.70/1.26.71 (protocol 2259).
+The packet metadata is checked by `python3 tools/validate_protocol_info.py`.
+
+The workflow `.github/workflows/update-bedrock-data.yml` downloads the official Linux BDS 1.26.70.3 archive, verifies its SHA-256, and runs PocketMine-MP's own `bds-modding-devkit` and `bds-mod-mapping` to regenerate BDS-derived mapping files. It does not copy data or implementation code from third-party server forks.
+
+**Important:** the BDS mapping workflow does not generate packet-trace datasets. The following data still requires a vanilla client/server capture for this exact release: `biome_definitions.json`, `entity_id_map.json`, `entity_identifiers.nbt`, `required_item_list.json`, `creative/*.json`, and `recipes/*.json`. The branch must not be treated as a complete BedrockData release until those files have been refreshed and validated.
