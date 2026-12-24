@@ -58,16 +58,24 @@ jobs:
           mapping.write_text(source.replace(old, new, 1))
 
           coremod = Path("code/coremod/log_forwarder.cpp")
-          source = coremod.read_text()
-          source = source.replace("  static const char* _areaFilterString(LogAreaID);", "")
-          old = """  std::string ourTag = _areaFilterString(area);
-          ourTag += '/';
-          ourTag += tag;"""
-          new = """  static_cast<void>(area);
-          std::string ourTag = tag;"""
-          if old not in source:
-              raise SystemExit("Expected BedrockLog area filter call not found")
-          coremod.write_text(source.replace(old, new, 1))
+          lines = coremod.read_text().splitlines()
+          patched = []
+          skip = 0
+          for line in lines:
+              if "static const char* _areaFilterString(LogAreaID);" in line:
+                  continue
+              if "std::string ourTag = _areaFilterString(area);" in line:
+                  patched.append("  static_cast<void>(area);")
+                  patched.append("  std::string ourTag = tag;")
+                  skip = 2
+                  continue
+              if skip:
+                  skip -= 1
+                  continue
+              patched.append(line)
+          if any("_areaFilterString" in line for line in patched):
+              raise SystemExit("Obsolete BedrockLog area filter reference remains")
+          coremod.write_text("\\n".join(patched) + "\\n")
           PY
           ./scripts/setup "$RUNNER_TEMP/bedrock-server-1.26.70.3.zip"
 
