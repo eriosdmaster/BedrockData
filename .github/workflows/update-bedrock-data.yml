@@ -75,8 +75,9 @@ jobs:
           info = json.loads(Path("protocol_info.json").read_text())
           assert info["version"]["protocol_version"] == 2259
           assert info["version"]["patch"] == 70
-          for packet_id in range(361, 368):
+          for packet_id in range(353, 368):
               assert packet_id in info["packets"].values(), packet_id
+          assert 359 in info["packets"].values()
           assert 166 not in info["packets"].values()
           assert 167 not in info["packets"].values()
           print("protocol_info.json and canonical block palette validated")
