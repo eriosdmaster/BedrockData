@@ -69,19 +69,7 @@ jobs:
       - name: Validate extracted outputs
         run: |
           test -s canonical_block_states.nbt
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          info = json.loads(Path("protocol_info.json").read_text())
-          assert info["version"]["protocol_version"] == 2259
-          assert info["version"]["patch"] == 70
-          for packet_id in range(353, 368):
-              assert packet_id in info["packets"].values(), packet_id
-          assert 359 in info["packets"].values()
-          assert 166 not in info["packets"].values()
-          assert 167 not in info["packets"].values()
-          print("protocol_info.json and canonical block palette validated")
-          PY
+          python3 tools/validate_protocol_info.py
 
       - name: Commit extracted datasets
         run: |
