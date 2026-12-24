@@ -35,3 +35,8 @@ must be regenerated or verified from an authorized 1.26.70 vanilla server/client
 
 Do not copy data from unrelated forks or infer changed IDs. Keep provenance for every
 generated data file and validate consumers/code generation before declaring completion.
+
+
+## Current extraction blocker
+
+The official Bedrock Dedicated Server 1.26.70.3 archive downloads and passes SHA-256 verification, but PMMP's current mapping mod/devkit cannot load against this binary: `libmapping.so` requires the missing `BinaryStream::writeUnsignedVarInt(unsigned int, char const*, char const*)` symbol, and `libCoreMod.so` requires the missing `BedrockLog::_areaFilterString` symbol. Therefore the automated run does not generate the block/item/biome/recipe datasets yet. No placeholder datasets are committed.
