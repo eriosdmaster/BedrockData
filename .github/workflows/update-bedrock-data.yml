@@ -35,6 +35,7 @@ jobs:
 
       - name: Set up PocketMine BDS modding devkit
         run: |
+          git config --global url."https://github.com/".insteadOf git@github.com:
           git clone --depth 1 --recurse-submodules https://github.com/pmmp/bds-modding-devkit.git "$RUNNER_TEMP/bds-devkit"
           cd "$RUNNER_TEMP/bds-devkit"
           ./scripts/setup "$RUNNER_TEMP/bedrock-server-1.26.70.3.zip"
