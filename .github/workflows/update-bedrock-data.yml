@@ -75,7 +75,7 @@ jobs:
               patched.append(line)
           if any("_areaFilterString" in line for line in patched):
               raise SystemExit("Obsolete BedrockLog area filter reference remains")
-          coremod.write_text("\\n".join(patched) + "\\n")
+          coremod.write_text("\n".join(patched) + "\n")
           PY
           ./scripts/setup "$RUNNER_TEMP/bedrock-server-1.26.70.3.zip"
 
