@@ -44,6 +44,6 @@ jobs:
         run: |
           SYMBOLS="$RUNNER_TEMP/bds-devkit/bedrock_server_symbols.debug"
           echo "=== BinaryStream symbols ==="
-          nm -D "$SYMBOLS" | c++filt | grep "BinaryStream" | head -250 || true
+          nm -C "$SYMBOLS" 2>/dev/null | grep "BinaryStream" | head -250 || true
           echo "=== BedrockLog symbols ==="
-          nm -D "$SYMBOLS" | c++filt | grep "BedrockLog" | head -250 || true
+          nm -C "$SYMBOLS" 2>/dev/null | grep "BedrockLog" | head -250 || true
